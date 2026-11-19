@@ -40,6 +40,8 @@
   "geometry": {
     "pageMaxWidth": "1120px",
     "pageGutter": "48px",
+    "footerMaxWidth": "100%",
+    "footerGutter": "48px",
     "contentWidth": "730px",
     "cardRadius": "6px",
     "controlRadius": "4px",

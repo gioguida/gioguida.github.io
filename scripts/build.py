@@ -281,6 +281,8 @@ def generate_stylesheet(theme):
   --project-title-line-height: {typography["projectTitleLineHeight"]};
   --page-max-width: {geometry["pageMaxWidth"]};
   --page-gutter: {geometry["pageGutter"]};
+  --footer-max-width: {geometry["footerMaxWidth"]};
+  --footer-gutter: {geometry["footerGutter"]};
   --radius-card: {geometry["cardRadius"]};
   --radius-control: {geometry["controlRadius"]};
   --space-card: {geometry["cardPadding"]};
