@@ -11,7 +11,7 @@ To add a project, add its website presentation to `data/projects.json`, ensure i
 
 The bio page draws birth date, birth city, current location, education, and internship facts from `CV_DATA.yaml`. Empty optional facts (such as birth city) are omitted. Its labels, CV download path, and selected internship IDs are in `config/site.json` under `bio`. After changing those, run `python3 scripts/build.py --force --page bio.html` to update only the bio page.
 
-The bio layout uses `geometry.bioSectionSpacing` and `geometry.bioLabelWidth`, with heading sizes under `typography` in `config/theme.json`. Education and internship entries share the same renderer.
+The bio layout uses `geometry.bioSectionSpacing` and `geometry.bioLabelWidth`, with heading sizes under `typography` in `config/theme.json`. Home, bio, and projects share `typography.pageTitleSize` and `typography.mobilePageTitleSize`. Education and internship entries share the same renderer.
 
 Fonts and other visual settings live in `config/theme.json`. Change a theme value, then run `python3 scripts/build.py` to update the generated CSS without replacing the published HTML pages. The legacy `--styles` option remains accepted for compatibility.
 

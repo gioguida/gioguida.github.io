@@ -36,7 +36,8 @@
     "bodyLineHeight": "1.58",
     "headingLineHeight": ".98",
     "projectTitleLineHeight": "1.18",
-    "bioNameSize": "clamp(2.4rem, 5vw, 3.8rem)",
+    "pageTitleSize": "clamp(2.7rem, 6vw, 5.2rem)",
+    "mobilePageTitleSize": "clamp(2.5rem, 11vw, 3.8rem)",
     "cvSectionSize": "1.2rem",
     "cvEntrySize": "1.4rem"
   },

@@ -315,7 +315,8 @@ def generate_stylesheet(theme):
   --space-bio-section: {geometry["bioSectionSpacing"]};
   --subpage-width: {geometry["subpageWidth"]};
   --bio-label-width: {geometry["bioLabelWidth"]};
-  --bio-name-size: {typography["bioNameSize"]};
+  --page-title-size: {typography["pageTitleSize"]};
+  --mobile-page-title-size: {typography["mobilePageTitleSize"]};
   --cv-section-size: {typography["cvSectionSize"]};
   --cv-entry-size: {typography["cvEntrySize"]};
   --transition: {effects["transition"]};
