@@ -35,7 +35,10 @@
     "smallSize": ".84rem",
     "bodyLineHeight": "1.58",
     "headingLineHeight": ".98",
-    "projectTitleLineHeight": "1.18"
+    "projectTitleLineHeight": "1.18",
+    "bioNameSize": "clamp(2.4rem, 5vw, 3.8rem)",
+    "cvSectionSize": "1.2rem",
+    "cvEntrySize": "1.4rem"
   },
   "geometry": {
     "pageMaxWidth": "1120px",
@@ -48,16 +51,9 @@
     "cardPadding": "27px",
     "gridGap": "18px",
     "sectionSpacing": "100px",
-    "bioSectionSpacing": "24px",
+    "bioSectionSpacing": "32px",
     "subpageWidth": "930px",
-    "bioHeroWidth": "930px",
-    "bioPhotoWidth": "290px",
-    "bioPhotoMobileWidth": "clamp(96px, 28vw, 150px)",
-    "bioPhotoAspectRatio": "9 / 10",
-    "bioPhotoTopOffset": "0",
-    "bioPhotoFixedTop": "160px",
-    "bioPhotoHorizontalBias": "70px",
-    "bioPhotoColumnGap": "24px"
+    "bioLabelWidth": "150px"
   },
   "effects": {
     "shadow": "0 18px 48px rgba(0, 43, 54, .10)",
@@ -70,7 +66,6 @@
     "footerSlideEasing": "cubic-bezier(.55, 0, .8, .4)"
   },
   "responsive": {
-    "mobileBreakpoint": "760px",
-    "bioStackBreakpoint": "1000px"
+    "mobileBreakpoint": "760px"
   }
 }

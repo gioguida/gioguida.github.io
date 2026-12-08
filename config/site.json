@@ -8,7 +8,6 @@
   },
   "bio": {
     "title": "Bio",
-    "eyebrow": "About",
     "labels": {
       "birthDate": "Birth date",
       "birthCity": "Birth city",
@@ -17,8 +16,6 @@
       "internship": "Internship",
       "downloadCv": "Curriculum Vitae"
     },
-    "photo": "media/profile_pic_wallpaper1.webp",
-    "photoAlt": "Portrait of Giovanni Guidarini outdoors",
     "cvFile": "media/Giovanni_Guidarini_CV.pdf",
     "internshipIds": ["anima_sgr_ai_intern"]
   },

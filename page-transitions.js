@@ -188,32 +188,6 @@
     return enteringFooter;
   }
 
-  function attachPhoto(panelElement, existingPhoto) {
-    if (window.matchMedia("(max-width: " + timing("--bio-stack-breakpoint", "1000px") + ")").matches) return;
-    var photo = panelElement.querySelector(".bio-photo");
-    if (!photo) return;
-    var left;
-    var top;
-    if (existingPhoto) {
-      var originalRect = existingPhoto.getBoundingClientRect();
-      left = originalRect.left;
-      top = originalRect.top;
-    } else {
-      var intro = panelElement.querySelector(".bio-intro");
-      var introRight = intro.getBoundingClientRect().right - panelElement.getBoundingClientRect().left;
-      var bias = parseFloat(timing("--bio-photo-horizontal-bias", "0")) || 0;
-      var photoWidth = photo.getBoundingClientRect().width;
-      var gap = parseFloat(timing("--bio-photo-column-gap", "24px")) || 0;
-      var pageRight = panelElement.querySelector("main").getBoundingClientRect().right - panelElement.getBoundingClientRect().left;
-      left = Math.max(introRight + gap,
-        Math.min(pageRight - photoWidth, introRight + (window.innerWidth - introRight) / 2 - bias - photoWidth / 2));
-      top = parseFloat(timing("--bio-photo-fixed-top", "160px"));
-    }
-    panelElement.appendChild(photo);
-    photo.style.left = left + "px";
-    photo.style.top = top + "px";
-  }
-
   function animate(element, keyframes, options) {
     return element.animate(keyframes, options).finished;
   }
@@ -277,8 +251,6 @@
         document.body.appendChild(stage);
         preparePanel(currentPanel, null);
         var enteringFooter = preparePanel(nextPanel, stage);
-        attachPhoto(currentPanel, oldMain.querySelector(".bio-photo"));
-        attachPhoto(nextPanel, null);
         currentPanel.querySelector("main").scrollTop = window.scrollY;
         oldMain.style.visibility = "hidden";
         oldFooter.style.visibility = "hidden";

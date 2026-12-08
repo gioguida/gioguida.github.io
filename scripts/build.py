@@ -33,13 +33,13 @@ def validate(site, project_data, cv):
     if not site.get("title") or not site.get("url"):
         errors.append("config/site.json must define title and url")
     bio = site.get("bio", {})
-    for field in ("title", "eyebrow", "photo", "photoAlt", "cvFile"):
+    for field in ("title", "cvFile"):
         if not bio.get(field):
             errors.append(f"config/site.json: bio is missing required field {field!r}")
     for field in ("birthDate", "birthCity", "currentCity", "education", "internship", "downloadCv"):
         if not bio.get("labels", {}).get(field):
             errors.append(f"config/site.json: bio.labels is missing required field {field!r}")
-    for field in ("photo", "cvFile"):
+    for field in ("cvFile",):
         if bio.get(field) and not (ROOT / bio[field]).is_file():
             errors.append(f"config/site.json: bio {field!r} references missing file {bio[field]!r}")
     experience_ids = {item.get("id") for item in cv.get("experience", [])}
@@ -123,8 +123,15 @@ def cv_dates(item):
 
 def cv_entry(item, title, subtitle):
     return f'''<li class="cv-entry">
-  <div><h3>{esc(title)}</h3><p>{esc(subtitle)}</p><span class="muted">{esc(item.get('location', ''))} · {esc(cv_dates(item))}</span></div>
+  <div class="cv-entry-body"><h3>{esc(title)}</h3><p>{esc(subtitle)}</p><p class="cv-location">{esc(item.get('location', ''))}</p></div>
+  <p class="cv-dates">{esc(cv_dates(item))}</p>
 </li>'''
+
+
+def cv_section(section_id, label, entries):
+    if not entries:
+        return ""
+    return f'<section class="bio-section" aria-labelledby="{esc(section_id)}-heading"><h2 id="{esc(section_id)}-heading">{esc(label)}</h2><ol class="cv-list">{entries}</ol></section>'
 
 
 def bio_page(site, cv):
@@ -132,7 +139,8 @@ def bio_page(site, cv):
     bio = site["bio"]
     labels = bio["labels"]
     birthdate = datetime.strptime(personal["date_of_birth"], "%d-%m-%Y").strftime("%d %B %Y").lstrip("0")
-    birth_city = personal.get("birth_city") or "Milan, Italy"
+    facts = [(labels["birthDate"], birthdate), (labels["birthCity"], personal.get("birth_city")), (labels["currentCity"], personal["location"])]
+    facts_markup = "".join(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>' for label, value in facts if value)
     education = "\n".join(cv_entry(item, item["institution"], item["degree"]) for item in cv["education"])
     experience_by_id = {item["id"]: item for item in cv.get("experience", [])}
     internships = "\n".join(cv_entry(experience_by_id[item_id], experience_by_id[item_id]["organization"], experience_by_id[item_id]["role"]) for item_id in bio["internshipIds"])
@@ -140,14 +148,11 @@ def bio_page(site, cv):
 <body>{nav(site, "bio")}
 <main class="page subpage bio-page">
   <header class="bio-hero">
-    <div class="bio-intro"><h2>{esc(personal['full_name'])}</h2>
-      <dl class="bio-facts"><div><dt>{esc(labels['birthDate'])}</dt><dd>{esc(birthdate)}</dd></div><div><dt>{esc(labels['birthCity'])}</dt><dd>{esc(birth_city)}</dd></div><div><dt>{esc(labels['currentCity'])}</dt><dd>{esc(personal['location'])}</dd></div></dl>
-      <a class="download" href="{esc(bio['cvFile'])}">{esc(labels['downloadCv'])}</a>
-    </div>
-    <img class="bio-photo" src="{esc(bio['photo'])}" alt="{esc(bio['photoAlt'])}">
+    <div class="bio-heading"><h1>{esc(personal['full_name'])}</h1><a class="download" href="{esc(bio['cvFile'])}">{esc(labels['downloadCv'])}</a></div>
+    <dl class="bio-facts">{facts_markup}</dl>
   </header>
-  <section class="bio-section" aria-labelledby="education-heading"><h2 id="education-heading">{esc(labels['education'])}</h2><ol class="cv-list">{education}</ol></section>
-  <section class="bio-section" aria-labelledby="internship-heading"><h2 id="internship-heading">{esc(labels['internship'])}</h2><ol class="cv-list">{internships}</ol></section>
+  {cv_section("education", labels["education"], education)}
+  {cv_section("internship", labels["internship"], internships)}
 </main>
 {footer(site)}</body></html>'''
 
@@ -290,15 +295,10 @@ def generate_stylesheet(theme):
   --space-section: {geometry["sectionSpacing"]};
   --space-bio-section: {geometry["bioSectionSpacing"]};
   --subpage-width: {geometry["subpageWidth"]};
-  --bio-hero-width: {geometry["bioHeroWidth"]};
-  --bio-photo-width: {geometry["bioPhotoWidth"]};
-  --bio-photo-mobile-width: {geometry["bioPhotoMobileWidth"]};
-  --bio-photo-aspect-ratio: {geometry["bioPhotoAspectRatio"]};
-  --bio-photo-top-offset: {geometry["bioPhotoTopOffset"]};
-  --bio-photo-fixed-top: {geometry["bioPhotoFixedTop"]};
-  --bio-photo-horizontal-bias: {geometry["bioPhotoHorizontalBias"]};
-  --bio-photo-column-gap: {geometry["bioPhotoColumnGap"]};
-  --bio-stack-breakpoint: {responsive["bioStackBreakpoint"]};
+  --bio-label-width: {geometry["bioLabelWidth"]};
+  --bio-name-size: {typography["bioNameSize"]};
+  --cv-section-size: {typography["cvSectionSize"]};
+  --cv-entry-size: {typography["cvEntrySize"]};
   --transition: {effects["transition"]};
   --page-slide-duration: {effects["pageSlideDuration"]};
   --page-slide-easing: {effects["pageSlideEasing"]};
@@ -328,7 +328,6 @@ def generate_stylesheet(theme):
     stylesheet = re.sub(r"\A@import[^\n]*;", lambda match: f"@import url('{font_url}');", stylesheet, count=1)
     stylesheet = re.sub(r"\A(@import[^\n]*;\n\n):root\s*\{.*?\}\n\n", lambda match: match.group(1) + variables + "\n\n", stylesheet, count=1, flags=re.S)
     stylesheet = re.sub(r'\[data-theme="dark"\]\s*\{.*?\}\n\n', dark_variables + "\n\n", stylesheet, count=1, flags=re.S)
-    stylesheet = stylesheet.replace("@media (max-width: 1000px)", f"@media (max-width: {responsive['bioStackBreakpoint']})")
     stylesheet = stylesheet.replace("@media (max-width: 760px)", f"@media (max-width: {responsive['mobileBreakpoint']})")
     # CSS is intentionally preserved during the normal validation build too.
     # The caller regenerates it only when explicitly requesting --force.

@@ -9,7 +9,9 @@ This is a static site. Install the one build-time dependency with `python3 -m pi
 
 To add a project, add its website presentation to `data/projects.json`, ensure its factual record exists in `CV_DATA.yaml`, add any media under `media/projects/`, then run `python3 scripts/build.py --force`.
 
-The bio page draws birth date, birth city, current location, education, and internship facts from `CV_DATA.yaml`. Its portrait, CV download path, and selected internship IDs are in `config/site.json` under `bio`. After changing those, run `python3 scripts/build.py --force --page bio.html` to update only the bio page.
+The bio page draws birth date, birth city, current location, education, and internship facts from `CV_DATA.yaml`. Empty optional facts (such as birth city) are omitted. Its labels, CV download path, and selected internship IDs are in `config/site.json` under `bio`. After changing those, run `python3 scripts/build.py --force --page bio.html` to update only the bio page.
+
+The bio layout uses `geometry.bioSectionSpacing` and `geometry.bioLabelWidth`, with heading sizes under `typography` in `config/theme.json`. Education and internship entries share the same renderer.
 
 Fonts and other visual settings live in `config/theme.json`. Change a theme value, then run `python3 scripts/build.py` to update the generated CSS without replacing the published HTML pages. The legacy `--styles` option remains accepted for compatibility.
 
@@ -19,6 +21,6 @@ Floating-menu navigation uses an animated page transition: a visible footer exit
 
 The active navigation rectangle acts as a lens: labels grow smoothly as it passes over them. Adjust `effects.navLensScale` in `config/theme.json` to change the magnification.
 
-Menu destinations are fetched after the initial page loads and again on menu hover or keyboard focus. The bio portrait is served as an optimized WebP asset; its original PNG is retained as the editable source.
+Menu destinations are fetched after the initial page loads and again on menu hover or keyboard focus.
 
 To preview page transitions locally, run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000/`. Opening an HTML file directly with a `file://` URL prevents browsers from loading the next page for the transition.
