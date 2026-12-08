@@ -15,6 +15,8 @@ The bio layout uses `geometry.bioSectionSpacing` and `geometry.bioLabelWidth`, w
 
 Fonts and other visual settings live in `config/theme.json`. Change a theme value, then run `python3 scripts/build.py` to update the generated CSS without replacing the published HTML pages. The legacy `--styles` option remains accepted for compatibility.
 
+Every build refreshes content-based version URLs for the shared CSS and JavaScript on all published pages, including when using `--page`. Page content is preserved unless regeneration is requested. This prevents browsers from combining updated HTML with cached assets. Menu navigation reloads the destination when its asset versions differ from the current page.
+
 Use the fixed top-right theme switch to toggle the Solarized light and Solarized dark color schemes. The selected scheme is remembered in the browser.
 
 Floating-menu navigation uses an animated page transition: a visible footer exits, then the pages slide in menu order while any visible destination footer slides up simultaneously. Tune `effects.pageSlideDuration`, `effects.pageSlideEasing`, `effects.footerSlideDuration`, and `effects.footerSlideEasing` in `config/theme.json`, then run `python3 scripts/build.py` to update the CSS variables. Reduced-motion preferences skip the animation. Ordinary links and failed page loads use normal navigation.

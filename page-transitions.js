@@ -21,6 +21,12 @@
     return pageCache.get(url);
   }
 
+  function sharedAssets(page, url) {
+    return Array.from(page.querySelectorAll('link[rel="stylesheet"][href], script[src]'), function (asset) {
+      return new URL(asset.getAttribute("href") || asset.getAttribute("src"), url).href;
+    }).join("\n");
+  }
+
   function loadImage(url) {
     if (!imageCache.has(url)) {
       var image = new Image();
@@ -215,6 +221,10 @@
     var stage;
     try {
       var next = new DOMParser().parseFromString(await loadPage(target), "text/html");
+      if (sharedAssets(document, window.location.href) !== sharedAssets(next, target)) {
+        window.location.assign(target);
+        return;
+      }
       var nextMain = next.querySelector("body > main");
       var nextFooter = next.querySelector("body > footer");
       var nextNav = next.querySelector(".site-nav");

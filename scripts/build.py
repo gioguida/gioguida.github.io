@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import argparse
+import hashlib
 import json
 import re
 from datetime import datetime
@@ -81,6 +82,22 @@ def relative(path: str) -> str:
     return "../" if path.startswith("projects/") else ""
 
 
+def asset_url(path, prefix=""):
+    version = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+    return f"{prefix}{path}?v={version}"
+
+
+def sync_asset_versions(paths):
+    """Refresh shared asset URLs while preserving each published page's content."""
+    pattern = r'((?:href|src)=")((?:\.\./)?)(style\.css|theme\.js|page-transitions\.js)(?:\?[^"\s]*)?(")'
+    for path in paths:
+        markup = path.read_text(encoding="utf-8")
+        updated = re.sub(pattern, lambda match: match[1] + asset_url(match[3], match[2]) + match[4], markup)
+        if updated != markup:
+            path.write_text(updated, encoding="utf-8")
+            print(f"Updated asset versions in {path.relative_to(ROOT)}")
+
+
 def head(site, page_title, description, prefix="", canonical_path=""):
     return f'''<!doctype html>
 <html lang="en">
@@ -91,10 +108,10 @@ def head(site, page_title, description, prefix="", canonical_path=""):
   <meta name="description" content="{esc(description)}">
   <meta name="author" content="{esc(site['title'].split(' — ')[0])}">
   <link rel="canonical" href="{esc(site['url'])}/{esc(canonical_path)}">
-  <link rel="stylesheet" href="{prefix}style.css">
+  <link rel="stylesheet" href="{asset_url('style.css', prefix)}">
   <link rel="icon" type="image/x-icon" href="{prefix}favicon.ico?v=5">
-  <script src="{prefix}theme.js" defer></script>
-  <script src="{prefix}page-transitions.js" defer></script>
+  <script src="{asset_url('theme.js', prefix)}" defer></script>
+  <script src="{asset_url('page-transitions.js', prefix)}" defer></script>
 </head>'''
 
 
@@ -227,6 +244,8 @@ def build(force=False, page=None):
         for project in projects:
             write_output(project_dir / f"{project['slug']}.html", detail_page(site, project), force)
         write_output(ROOT / "sitemap.xml", sitemap(site, projects), force)
+    published_pages = [ROOT / path for path in pages] + list((ROOT / "projects").glob("*.html"))
+    sync_asset_versions(path for path in published_pages if path.exists())
     print(f"Validated {len(pages) + len(projects)} pages from CV_DATA.yaml and JSON content/config.")
 
 
